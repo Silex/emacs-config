@@ -62,6 +62,17 @@
                                    ("C-x C-b" . "C-, B")))
     (keymap-global-set key (silex/key-hint hint))))
 
+;; C-w u undoes the last window-layout change, one more step per press. C-w U,
+;; right after a run of C-w u, returns to the layout from before that run.
+(use-package winner
+  :straight nil
+  :demand t
+  :after evil
+  :config
+  (winner-mode 1)
+  (keymap-set evil-window-map "u" #'winner-undo)
+  (keymap-set evil-window-map "U" #'winner-redo))
+
 (use-package evil-collection
   :demand t
   :after evil
