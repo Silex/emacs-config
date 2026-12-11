@@ -59,6 +59,7 @@
   ("C-c r" . consult-recent-file)
   ("C-c /" . consult-ripgrep)
   ("C-S-r" . consult-recent-file)
+  ("C-S-v" . consult-yank-pop)
   :custom
   (consult-project-function (lambda (_) (projectile-project-root)))
   (consult-buffer-sources '(consult-source-buffer
