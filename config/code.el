@@ -88,12 +88,6 @@
 
 (use-package elisp-depmap)
 
-(use-package lsp-mode
-  :init
-  (setq lsp-keymap-prefix "C-c l")
-  (setq lsp-pwsh-exe (executable-find "powershell.exe"))
-  :commands lsp)
-
 (use-package markdown-mode
   :init (custom-set-faces '(markdown-code-face ((t (:background "#2f3029")))))
   :mode (("\\.md\\'" . gfm-mode)
