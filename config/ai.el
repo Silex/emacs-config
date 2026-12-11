@@ -119,3 +119,54 @@ session, go to the most recently used one."
   ("C-c x" . silex/agent-shell-toggle-project)
   :config
   (setopt agent-shell-dot-subdir-function #'silex/agent-shell-emacs-directory-subdir))
+
+;; Code completion from a local model: qwen2.5-coder run by ollama, on the CPU.
+;; A suggestion takes about 1.7 s there, too slow to show as I type, so it
+;; shows only when asked for with M-i.
+
+(defun silex/minuet-fim-prompt (context)
+  "Return the text before point from CONTEXT, from a start that rarely moves.
+The start steps forward 3000 characters at a time, at a line start.
+While I type, ollama then reuses the prompt it read for the last
+suggestion; a start that moved with point makes it read the whole
+prompt again, about 10 s on this CPU."
+  (let* ((before (plist-get context :before-cursor))
+         (step 3000)
+         (start (* step (max 0 (/ (- (length before) step) step))))
+         (line (and (> start 0) (string-search "\n" before start))))
+    (format "%s\n%s"
+            (plist-get context :language-and-tab)
+            (substring before (if line (1+ line) start)))))
+
+(defun silex/minuet-fim-suffix (context)
+  "Return at most the first 300 characters after point from CONTEXT.
+Ollama reads the text after point again for every suggestion, so
+each character there adds to the wait."
+  (let ((after (plist-get context :after-cursor)))
+    (substring after 0 (min 300 (length after)))))
+
+(use-package minuet
+  :bind
+  ("M-i" . minuet-show-suggestion)
+  (:map minuet-active-mode-map
+        ("M-a" . minuet-accept-suggestion-line)
+        ("M-A" . minuet-accept-suggestion)
+        ("M-e" . minuet-dismiss-suggestion))
+  :custom
+  (minuet-provider 'openai-fim-compatible)
+  ;; For a FIM model, each completion is a request of its own.
+  (minuet-n-completions 1)
+  ;; Hand the whole buffer to the template functions above, which cut it.
+  (minuet-context-window 1000000)
+  ;; The first suggestion in a buffer reads the prompt from scratch.
+  (minuet-request-timeout 20)
+  :config
+  (plist-put minuet-openai-fim-compatible-options :name "Ollama")
+  (plist-put minuet-openai-fim-compatible-options :end-point "http://localhost:11434/v1/completions")
+  (plist-put minuet-openai-fim-compatible-options :model "qwen2.5-coder:1.5b-base")
+  ;; Ollama needs no key, but minuet sends one.
+  (plist-put minuet-openai-fim-compatible-options :api-key (lambda () "ollama"))
+  (plist-put minuet-openai-fim-compatible-options :template
+             '(:prompt silex/minuet-fim-prompt :suffix silex/minuet-fim-suffix))
+  (minuet-set-optional-options minuet-openai-fim-compatible-options :max_tokens 32)
+  (minuet-set-optional-options minuet-openai-fim-compatible-options :stop ["\n\n"]))
