@@ -100,7 +100,6 @@
 (use-package dired-imenu :after dired)
 (use-package dired-du)
 
-(use-package dirtree)
 (use-package neotree)
 
 (use-package tar-mode
