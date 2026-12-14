@@ -127,5 +127,4 @@
   :after dired)
 
 (use-package elmacro)
-(use-package emr)
 (use-package macrostep)
