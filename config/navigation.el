@@ -177,6 +177,9 @@
   (advice-add 'projectile-switch-project :before #'silex/projectile-require-tramp)
   (projectile-mode))
 
+;; `projectile-search' only offers its ripgrep backend once this package can be required.
+(use-package rg)
+
 (use-package projectile-rails
   :demand t
   :after projectile
